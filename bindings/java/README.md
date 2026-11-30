@@ -97,6 +97,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-shazam>
 - **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
+- **Java API page:** <https://shazam.wickra.org/api/java>
 - **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/java)
 
 Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

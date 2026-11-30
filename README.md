@@ -33,6 +33,8 @@
 
 **Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
 
+**Site:** [shazam.wickra.org](https://shazam.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 Wickra Shazam turns an asset's **whole history** into a rolling index of
 fixed-dimension **microstructure fingerprints** — a vector built from the full
 [Wickra](https://github.com/wickra-lib/wickra) feature space (indicators, price,

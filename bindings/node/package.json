@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-shazam/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-shazam",
+  "homepage": "https://shazam.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",

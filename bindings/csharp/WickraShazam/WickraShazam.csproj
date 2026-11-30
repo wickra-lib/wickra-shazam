@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>The data-driven history-fingerprint match core for .NET over the Wickra C ABI: build a Shazam from a spec, index an asset's history, match the current fingerprint against it.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-shazam</PackageProjectUrl>
+    <PackageProjectUrl>https://shazam.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-shazam</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;fingerprint;similarity;pattern-matching;ffi;native</PackageTags>

@@ -7,7 +7,7 @@ Description: R bindings for wickra-shazam over its C ABI hub: build a Shazam fro
     a spec JSON, index an asset's history and match the current fingerprint
     against it - the same protocol as the CLI and every other binding.
 License: MIT + file LICENSE | Apache License 2.0
-URL: https://github.com/wickra-lib/wickra-shazam
+URL: https://shazam.wickra.org, https://github.com/wickra-lib/wickra-shazam
 BugReports: https://github.com/wickra-lib/wickra-shazam/issues
 Encoding: UTF-8
 NeedsCompilation: yes
