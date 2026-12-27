@@ -17,7 +17,7 @@
 [![R-universe](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/r-universe.svg)](https://wickra-lib.r-universe.dev)
 [![License: MIT OR Apache-2.0](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/license.svg)](#license)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/scorecard.svg)](https://scorecard.dev/viewer/?uri=github.com/wickra-lib/wickra-shazam)
-[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/best-practices.svg)](https://www.bestpractices.dev)
+[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/best-practices.svg)](https://www.bestpractices.dev/projects/18851)
 [![Build provenance](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/provenance.svg)](https://github.com/wickra-lib/wickra-shazam/attestations)
 [![Docs](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/docs.svg)](https://shazam.wickra.org)
 [![Verified across 10 languages](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-shazam/verified.svg)](golden/)
@@ -27,11 +27,9 @@
 
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
+Your language and its first match: **[shazam.wickra.org](https://shazam.wickra.org)**. An
+axis of a fingerprint can be any indicator with a page in the
+[catalogue](https://docs.wickra.org/Indicators-Overview).
 
 Wickra Shazam turns an asset's **whole history** into a rolling index of
 fixed-dimension **microstructure fingerprints** — a vector built from the full
@@ -52,30 +50,30 @@ not price alone**.
 
 The core is one library ([`wickra-shazam-core`](crates/shazam-core)), usable from
 **Rust, Python, Node.js, WASM, C, C++, C#, Go, Java and R** over a
-JSON-over-C-ABI boundary, plus a reference CLI.
+JSON-over-C-ABI boundary, plus a reference CLI. An answer looks like this, the best match
+first:
 
-```bash
-# Index a history and match the current state, human-readable table:
-cargo run -p wickra-shazam -- --spec golden/specs/crash_setup.json \
-  --history golden/data/history/sym-01.csv --current golden/data/current/sym-01.csv
+```text
+rank  ts          similarity  label
+1     1700226800  0.99881269  -
+2     1700223200  0.99150639  -
+3     1700126000  0.98052139  -
+4     1700122400  0.97761568  -
+5     1700129600  0.97605208  -
 
-# Raw MatchReport JSON (the same bytes every binding returns), top 5 matches:
-cargo run -p wickra-shazam -- --spec golden/specs/price_euclid.json \
-  --history golden/data/history/sym-01.csv --k 5 --format json
+5 match(es), 41 indexed
 ```
 
 ## Status
 
-**0.2.3 — the current release.** The core, the CLI, all ten language bindings,
-the byte-exact golden corpus, property + fuzz tests, benchmarks and one runnable
-example per language are in place and green across the full CI matrix (10
-languages × 3 OS); What comes next is in [ROADMAP.md](ROADMAP.md).
+**0.2.4 — the current release.** Three metrics, labels and all three kinds of feature work;
+the command line tool installs with `cargo install wickra-shazam`. What comes next is in
+[ROADMAP.md](ROADMAP.md).
 
 ## Documentation
 
-- [Architecture](ARCHITECTURE.md) — the core, the data-driven boundary, the binding surface.
+- [Architecture](ARCHITECTURE.md) — from candles to an index, from an index to a match.
 - Guides under [`docs/`](docs): [Fingerprints & FingerprintSpec](docs/FINGERPRINTS.md) · [Features](docs/FEATURES.md) · [Similarity & metrics](docs/SIMILARITY.md) · [Labels](docs/LABELS.md) · [Cookbook](docs/Cookbook.md) · [Internals](docs/ARCHITECTURE.md).
-- [ROADMAP.md](ROADMAP.md) · [BENCHMARKS.md](BENCHMARKS.md) · [THREAT_MODEL.md](THREAT_MODEL.md) · [SECURITY.md](SECURITY.md).
 
 ## Quickstart
 
@@ -155,23 +153,25 @@ lands on that bar the name rides along in the report:
 
 ## Use in any language
 
-The same `Shazam` handle — construct from a JSON spec, drive with
-`command(json) -> json`, read `version` — is reachable from every binding. The
-commands are `set_spec`, `index`, `match`, `label`, `reset` and `version`;
-`index` returns `{"indexed":N}` and `match` returns a `MatchReport` that is
-byte-identical to the CLI's `--format json`.
+Index a history once, then match as often as a new bar arrives. The commands are
+`set_spec`, `index`, `match`, `label`, `reset` and `version`; `index` returns
+`{"indexed":N}` and `match` returns a `MatchReport` that is byte-identical to the CLI's
+`--format json`.
 
 ```python
 from wickra_shazam import Shazam
 s = Shazam('{"features":[{"kind":"price","field":"close"}],'
            '"window":1,"metric":"euclid"}')
-s.command('{"cmd":"index","history":[/* candles */]}')
-report = s.command('{"cmd":"match","current":[/* candles */],"k":5}')  # JSON MatchReport
+s.command('{"cmd":"index","history":[...]}')            # candles, oldest first
+report = s.command('{"cmd":"match","current":[...],"k":5}')  # JSON MatchReport
 ```
 
-The C ABI hub ([`bindings/c`](bindings/c)) backs C, C++, C#, Go, Java and R;
-Rust, Python, Node.js and WASM are native. See each `bindings/<lang>/README.md`
-and the runnable [`examples/`](examples).
+The pages of the packages start with a small history you can run as it is:
+[Python](bindings/python/README.md), [R](bindings/r/README.md),
+[Node.js](bindings/node/README.md), [WebAssembly](bindings/wasm/README.md),
+[Go](bindings/go/README.md), [Java](bindings/java/README.md),
+[C#](bindings/csharp/README.md), [C and C++](bindings/c/README.md). For Rust it is
+`cargo add wickra-shazam-core`.
 
 ## Project layout
 
@@ -196,8 +196,8 @@ cargo run -p wickra-shazam -- --spec golden/specs/crash_setup.json \
   --history golden/data/history/sym-01.csv
 ```
 
-Each binding builds from its own directory — see the per-binding READMEs under
-`bindings/`.
+`cargo build -p wickra-shazam-c --release` makes the library that C, C++, C#, Go, Java and
+R are linked with. The commands for each are at the top of its README.
 
 ## Testing
 
@@ -211,70 +211,45 @@ Run the suites with the commands in
   the same `match` report; re-indexing keeps it). The golden fixtures in
   `golden/` are the anchor: the same `(spec, history, current)` triple must
   match to the same report bytes here as in every binding.
-- **Every binding** asserts the *same* golden bytes and the same operating-mode
-  equivalence. That is the whole cross-language claim, so it is checked the
-  same way in each one rather than approximated per language: Python with
+- **Every binding** reproduces the match reports of [`golden/`](golden) to the byte, and
+  the same report whether a label came before or after the index: Python with
   pytest (and a plain runner on 3.9), Node with `node --test`, WASM through
   the nodejs build, C and C++ through `ctest`, C# with `dotnet test`, Go with
   `go test`, Java with JUnit, and R with the shipped `tests/smoke.R` plus the
   repository's `run_tests.R`.
-- **Examples** — every example under `examples/` runs in CI and is held to the
-  version and the matches it prints.
+- **Examples** — CI starts each program and expects its version and its matches; of the
+  web page it only parses the script.
 - **Fuzz** — `fuzz/` holds libFuzzer targets over spec parsing, metric
   normalisation, the index build and the match; CI runs each for a short
   smoke.
 
 ## Requirements
 
-- **Rust 1.87+** — the workspace MSRV; the Node binding needs **Rust 1.88**.
-- **Python 3.9+** — the Python binding.
-- **Node 22+** — the Node binding.
-- **Go 1.23+** — the Go binding.
-- **Java 22+** — the Java binding.
-- **R 4.1+** — the R package.
-- **.NET 8+** — the C# binding.
-- A **C11 / C++17** compiler with CMake 3.15+ for the C and C++ examples.
-
-See each `bindings/<lang>/README.md` for the per-language build and install.
+| To | you need |
+| --- | --- |
+| use a package | Python 3.9, Node.js 22, Go 1.23, Java 22, R 4.1 or .NET 8, or later |
+| compile the C and C++ examples | a C11 / C++17 compiler and CMake 3.15 |
+| build the workspace | Rust 1.87, with the Node.js binding 1.88 |
 
 ## Benchmarks
 
-`crates/shazam-bench` measures `build_index` scaling by history length and
-feature count, and `match_index` by index size and metric (cosine / euclid /
-dtw), parallel vs sequential. See [BENCHMARKS.md](BENCHMARKS.md).
+Indexing 100 000 bars with five features takes about 158 ms, once. A match against that
+index then takes about 6.5 ms with cosine or Euclidean distance and 44 ms with time
+warping. The table for other sizes: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+A match is a date, and the obvious next questions are what happened after it and whether
+other assets look the same:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — parallel multi-symbol screening over 495 streaming indicators
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a 495-dim live vector, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — trade a strategy
+  from that date on. Its indicator registry is the one the features here are named after.
+- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — go back to
+  the moment and look at the market as it stood.
+- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — the same kind of
+  vector, compared across assets instead of across time.
 
-Docs at [docs.wickra.org](https://docs.wickra.org); the marketing site and
-in-browser demo at [wickra.org](https://wickra.org).
+See [github.com/wickra-lib](https://github.com/wickra-lib) for the others.
 
 ## Contributing
 

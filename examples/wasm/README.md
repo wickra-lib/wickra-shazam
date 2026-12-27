@@ -1,43 +1,31 @@
 # Wickra Shazam WASM examples
 
-Browser demos for the [Wickra Shazam WASM binding](../../bindings/wasm): an HTML page whose module script
-loads the package the same way (`init()`, then construct), builds the same
-object every other binding builds and prints the same output into the page, so
-the pattern transfers one-to-one to your own page.
+`match.html` indexes a history and searches it, both in the page. Three bars are enough to
+see how a report is read; the code for three thousand is the same.
 
 ## Build
 
-The WASM module ships as a `wasm-pack` `--target web` bundle. Build it once from
-the repository root:
-
 ```bash
-wasm-pack build bindings/wasm --target web
+wasm-pack build bindings/wasm --target web     # writes the pkg/ that match.html imports
 ```
 
 ## Serve
 
-ES modules and `fetch()` both need a real HTTP origin, not `file://`. Any static
-server from the repository root works:
-
 ```bash
-# Python:
-python -m http.server 8000
-
-# Or Node:
-npx http-server -p 8000
+python -m http.server 8000     # in the repository root
 ```
 
-Then open the demo at `http://localhost:8000/examples/wasm/<file>`. CI cannot open
-a browser; it extracts the `<script type="module">` and parses it with
-`node --check`, so a broken edit fails there rather than in a reader's tab.
+Then open <http://localhost:8000/examples/wasm/match.html>. A local file cannot import a
+module, so a server is needed even on your own machine.
 
 ## Demos
 
 | Demo | What it shows |
 |------|---------------|
-| `match.html` | A runnable example against this binding. |
+| `match.html` | The matches as rows, and the report below them. |
 
 ## See also
 
-- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — install, quick start and the API of the package.
-- [`examples/README.md`](../README.md) — the same example in every other language.
+- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — installing it from npm for a
+  bundler, which spares you `init()`.
+- [`docs/SIMILARITY.md`](../../docs/SIMILARITY.md) — how the second column is computed.

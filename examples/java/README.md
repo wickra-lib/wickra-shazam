@@ -1,25 +1,26 @@
 # Wickra Shazam examples — Java
 
-Runnable Java examples for the [Wickra Shazam Java binding](../../bindings/java). The binding reaches the C ABI
-through the Foreign Function & Memory API (JDK 22+), so build the library once
-and point the JVM at it with `-Dnative.lib.dir`:
+`Match.java` searches a history of three bars with the [Java binding](../../bindings/java).
+Before it can be compiled there must be classes, and before it can run, an engine:
 
 ```bash
 cargo build -p wickra-shazam-c --release
+mvn -f bindings/java/pom.xml -q package -DskipTests
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-mvn -f bindings/java/pom.xml -q package -DskipTests
 javac -cp bindings/java/target/classes examples/java/Match.java -d examples/java/out
-java --enable-native-access=ALL-UNNAMED  -Dnative.lib.dir="$PWD/target/release"  -cp "bindings/java/target/classes:examples/java/out" Match
+java --enable-native-access=ALL-UNNAMED -Dnative.lib.dir="$PWD/target/release" \
+     -cp "bindings/java/target/classes:examples/java/out" Match
 ```
+
+Windows: `;` between the two class paths. With the dependency from Maven Central leave
+`-Dnative.lib.dir` out.
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `Match.java` | A runnable Java example: index a history and match the current state. |
+| `Match.java` | Writes candles with a helper, `candle(time, close)`, and prints the report. |

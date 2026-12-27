@@ -1,26 +1,24 @@
 # Fuzzing Wickra Shazam
 
-[`cargo-fuzz`](https://rust-fuzz.github.io/book/cargo-fuzz.html) harnesses for the parsing and stateful entry points of Wickra Shazam. Fuzzing requires a nightly Rust toolchain; CI runs every target for 30 seconds on the family's pinned `nightly-2026-07-01`.
+A price that never moves has no variance, a zero vector has no angle, and a spec can ask for
+more dimensions than there is memory. For each of these the core has an answer, and these
+[cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) targets keep asking.
 
 ## Setup
 
 ```bash
 cargo install cargo-fuzz
-rustup toolchain install nightly-2026-07-01
+rustup toolchain install nightly-2026-07-01     # what the fuzz job of ci.yml uses
 ```
-
-The date is the family's fuzz nightly, pinned in `ci.yml`: a rolling `nightly`
-regressed with a codegen ICE unrelated to this code, so every repository moves
-the date together, on purpose.
 
 ## Targets
 
 | Target | What it exercises |
 | --- | --- |
-| `spec_parse` | Spec parsing: arbitrary bytes are fed to `FingerprintSpec::from_json`. |
-| `build_index` | Index construction: an attacker-controlled `{spec, history}` object is parsed and indexed. |
-| `match_index` | The full index + match pipeline: an attacker-controlled `{spec, history, current, k}` object is indexed and matched. |
-| `normalize_metric` | The normalize + metric paths: an arbitrary (validated) spec — driving any `Normalize` × `Metric` combination — is indexed and matched over a fixed, bounded history. |
+| `spec_parse` | Arbitrary bytes as a `FingerprintSpec`; no features or too many dimensions is an `Err`. |
+| `build_index` | A made-up spec over a made-up history. |
+| `match_index` | The same with a current window and a `k`, empty, too short or zero. |
+| `normalize_metric` | Every pairing of normalization and metric over a fixed history; no `NaN` may come out. |
 
 ## Run
 
@@ -32,12 +30,8 @@ cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu match_index
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu normalize_metric
 ```
 
-Each run continues until a crash is found or it is interrupted. A short
-time-boxed smoke run is what CI does:
+Each is an endless search. For one with an end, the way CI does it:
 
 ```bash
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu spec_parse -- -max_total_time=30
 ```
-
-The expectation for every target is that it never panics: malformed or
-adversarial input must surface as an `Err` or an in-band error, never a crash.

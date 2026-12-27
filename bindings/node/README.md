@@ -11,25 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for Node.js. `npm install wickra-shazam` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for [wickra-shazam](https://github.com/wickra-lib/wickra-shazam),
-the data-driven history-fingerprint match core, powered by Rust via napi-rs.
-Build a `Shazam` from a spec JSON, index an asset's history, and match the
-current fingerprint against it — the same command protocol every language
-binding speaks.
+*This looks like May 2021.* A Discord or Telegram bot can say that and mean it, with the
+date, the similarity and the label you gave that week.
 
 ## Install
 
 ```bash
-npm install wickra-shazam
+npm install wickra-shazam     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
 
 ### Building from this repository (contributors)
 
@@ -73,33 +64,26 @@ console.log(report.matches.map((m) => m.ts));
 
 ### API
 
-| Method | Description |
-|--------|-------------|
-| `new Shazam(specJson)` | Build a shazam from a spec JSON (throws if invalid). |
-| `shazam.command(cmdJson) -> string` | Apply a command JSON, return the response JSON. Commands: `set_spec`, `index`, `label`, `match`, `reset`, `version`. |
-| `shazam.version() -> string` | The library version. |
-| `version() -> string` | Module-level version function. |
+```js
+// Give a bar a name; every later match on it carries the name along
+shazam.command(JSON.stringify({ cmd: "label", ts: 10, label: "the_top" }));
+```
+
+`set_spec`, `reset` and `version` are the other
+[commands](https://github.com/wickra-lib/wickra-shazam#use-in-any-language). A bad spec
+throws in the constructor; a command never throws for its content, look for `ok: false`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+`index` is the call that blocks: about 9.4 ms for 10 000 bars, 158 for 100 000. Do it before
+the server starts to listen. A `match` with cosine distance is under 7 ms in either case
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/node)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Node.js API page:** <https://shazam.wickra.org/api/node>
+- **Example:** [`examples/node/match.js`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/node/match.js)
+- **Specs to copy:** [Cookbook.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/Cookbook.md)
 
 ## Security
 

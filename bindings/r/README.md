@@ -11,43 +11,27 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for R. `install.packages("wickrashazam", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the `wickra-shazam` data-driven core, over its C ABI hub
-(`.Call`). Build a shazam from a spec JSON, index an asset's history, match the
-current fingerprint against it — the same protocol as the CLI and every other
-binding.
+Nearest neighbours in time: each bar of a series is a vector of indicators, prices and order
+flow, and you ask which earlier bars lie closest to the last one, by angle, by distance or
+with time warping.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickrashazam", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+Needed are R 4.1 or later and a C compiler (Rtools on Windows). The search engine itself is
+fetched while the package installs.
 
 ### Building from this repository (contributors)
 
-The package links the `wickra_shazam` C ABI, located out-of-tree via two
-environment variables:
-
 ```bash
-# Build the C ABI shared library first.
 cargo build -p wickra-shazam-c --release
-
-export WKSHZM_INC="$PWD/bindings/c/include"
-export WKSHZM_LIB="$PWD/target/release"
-# The loader must also find the shared library at run time:
-export LD_LIBRARY_PATH="$WKSHZM_LIB:$LD_LIBRARY_PATH"   # PATH on Windows
-
+export WKSHZM_INC="$PWD/bindings/c/include" WKSHZM_LIB="$PWD/target/release"   # instead of fetching
+export LD_LIBRARY_PATH="$WKSHZM_LIB:$LD_LIBRARY_PATH"                          # PATH on Windows
 R CMD INSTALL bindings/r
 Rscript bindings/r/tests/run_tests.R
 ```
@@ -87,32 +71,21 @@ cat(wkshzm_version(), "\n")
 
 ### API
 
-| Function | Description |
-|----------|-------------|
-| `wkshzm_new(spec_json)` | Build a shazam from a spec JSON (errors on an invalid spec). |
-| `wkshzm_command(shazam, cmd_json)` | Apply a command JSON, return the response JSON. |
-| `wkshzm_version()` | The library version. |
+With Unix times build the candle with `format(time, scientific = FALSE)`. The report as a
+data frame is `jsonlite::fromJSON(raw)$matches`. A spec it cannot read stops `wkshzm_new`;
+a refused command returns `{"ok":false,"error":...}`. For the commands besides `index` and
+`match` see the [front page](https://github.com/wickra-lib/wickra-shazam#use-in-any-language).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+100 000 fingerprints, compared by cosine: about 6.5 ms in the core; by time warping: 44
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/r)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **R API page:** <https://shazam.wickra.org/api/r>
+- **Example:** [`examples/r/match.R`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/r/match.R)
+- **How the axes are scaled:** [SIMILARITY.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/SIMILARITY.md#normalization)
 
 ## Security
 

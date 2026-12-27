@@ -1,15 +1,13 @@
 # Wickra Shazam examples — C#
 
-Runnable C# examples for the [Wickra Shazam C# binding](../../bindings/csharp). The binding consumes the C ABI
-library through P/Invoke, so build it once before running anything:
+`Match/Program.cs` indexes three candles with the [C# binding](../../bindings/csharp) and
+finds the last one again. It is linked with the engine of this checkout, built by
 
 ```bash
 cargo build -p wickra-shazam-c --release
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 dotnet run --project examples/csharp/Match
@@ -19,4 +17,4 @@ dotnet run --project examples/csharp/Match
 
 | Example | What it does |
 |---------|--------------|
-| `Match/Program.cs` | A runnable .NET example: index a history and match the current state. |
+| `Match/Program.cs` | One line per match: its timestamp and how similar it is. |

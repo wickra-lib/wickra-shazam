@@ -2,12 +2,12 @@
 
 `wickra-shazam` is built out in phases, mirroring the proven structure of the
 Wickra exchange, backtester, terminal and screener repos. Each phase lands as
-reviewed, CI-green pull requests. Status below is updated as phases complete.
+reviewed, CI-green pull requests. Phases 0 to 8 are done and have been released.
 
 ## Phases
 
 0. **Scaffold** — workspace, governance, supply-chain config, `.github`
-   scaffolding. *In progress.*
+   scaffolding.
 1. **`wickra-shazam-core`** — the `FingerprintSpec`, the rolling per-bar fingerprint
    fold, normalization, the distance metrics, the `FingerprintIndex` and
    `match_current`, with near-total coverage via inline tests.

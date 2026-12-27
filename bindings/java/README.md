@@ -11,22 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for Java. `org.wickra:wickra-shazam` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the `wickra-shazam` data-driven core over its C ABI hub
-(FFM / Panama, `java.lang.foreign`). Build a `Shazam` from a spec JSON, drive it
-with command JSON, read back match reports — the same protocol as every other
-binding.
+An analogue search for markets: which days of the last ten years had indicators, volume and
+order flow like today's? The answer is a list of timestamps with a similarity between 0 and
+1.
 
 ## Requirements
 
-- Java 22+ (the Foreign Function & Memory API is stable since 22).
-- Run with `--enable-native-access=ALL-UNNAMED`.
-- The native library (`wickra_shazam`) must be resolvable — either on the
-  library path or via the `native.lib.dir` system property pointing at the
-  directory that holds `libwickra_shazam.{so,dylib}` / `wickra_shazam.dll`.
+A JVM of version 22 or later that is allowed to call native code,
+`--enable-native-access=ALL-UNNAMED`.
 
 ## Install
 
@@ -36,18 +30,19 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-shazam</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-shazam:0.2.3")
+implementation("org.wickra:wickra-shazam:0.2.4")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+The search engine sits in the jar, one build for each platform. If you change the Rust code,
+build it with `cargo build -p wickra-shazam-c` and start with
+`-Dnative.lib.dir=target/debug`.
 
 ## Quick start
 
@@ -75,33 +70,22 @@ System.out.println(Shazam.version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Shazam(String specJson)` | Build a shazam from a spec JSON (throws `IllegalArgumentException` on an invalid spec). |
-| `String command(String cmdJson)` | Apply a command JSON, return the response JSON. |
-| `static String version()` | The library version. |
-| `close()` | Free the native handle (via `AutoCloseable`). |
+One `Shazam` keeps one index; `index` again replaces it, labels stay. The constructor
+refuses a bad spec with `IllegalArgumentException`. Refused commands are ordinary strings,
+`{"ok":false,"error":...}`, and so is every answer; see the
+[six commands](https://github.com/wickra-lib/wickra-shazam#use-in-any-language).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+About 723 ms to index 100 000 bars with twenty features, 158 with five. That is done once;
+the matches after it are milliseconds
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/java)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Java API page:** <https://shazam.wickra.org/api/java>
+- **Example:** [`examples/java/Match.java`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/java/Match.java)
+- **Choosing features:** [FEATURES.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/FEATURES.md#choosing-features)
 
 ## Security
 

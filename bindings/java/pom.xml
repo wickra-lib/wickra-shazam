@@ -6,12 +6,12 @@
 
   <groupId>org.wickra</groupId>
   <artifactId>wickra-shazam</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <packaging>jar</packaging>
 
   <name>wickra-shazam</name>
   <description>The data-driven history-fingerprint match core for the JVM over the Wickra C ABI (FFM/Panama): build a Shazam from a spec, index an asset's history, match the current fingerprint against it.</description>
-  <url>https://github.com/wickra-lib/wickra-shazam</url>
+  <url>https://shazam.wickra.org</url>
 
   <licenses>
     <license>
