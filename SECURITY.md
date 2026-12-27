@@ -11,11 +11,11 @@ inventory and trust boundaries.
 ## Supported versions
 
 Security fixes land on `main` and ship in the next release. We support the latest
-release, `0.2.3`, and nothing older.
+release, `0.2.4`, and nothing older.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 

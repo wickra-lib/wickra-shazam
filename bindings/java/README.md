@@ -30,14 +30,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-shazam</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-shazam:0.2.3")
+implementation("org.wickra:wickra-shazam:0.2.4")
 ```
 
 The search engine sits in the jar, one build for each platform. If you change the Rust code,

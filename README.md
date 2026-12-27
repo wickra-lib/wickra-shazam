@@ -66,7 +66,7 @@ rank  ts          similarity  label
 
 ## Status
 
-**0.2.3 — the current release.** Three metrics, labels and all three kinds of feature work;
+**0.2.4 — the current release.** Three metrics, labels and all three kinds of feature work;
 the command line tool installs with `cargo install wickra-shazam`. What comes next is in
 [ROADMAP.md](ROADMAP.md).
 
