@@ -11,23 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for Python. `pip install wickra-shazam` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for [wickra-shazam](https://github.com/wickra-lib/wickra-shazam),
-the data-driven history-fingerprint match core. Build a `Shazam` from a spec
-JSON, index an asset's history, and match the current fingerprint against it —
-the same command protocol every language binding speaks.
+Collect the days most like today and look at what came after them. It is the start of many
+an event study, and here it is two calls: `index` for the past, `match` for now.
 
 ## Install
 
 ```bash
-pip install wickra-shazam
+pip install wickra-shazam     # CPython 3.9 or newer, no dependencies
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ### Building from this repository (contributors)
 
@@ -71,33 +64,22 @@ print([m["ts"] for m in report["matches"]])
 
 ### API
 
-| Method | Description |
-|--------|-------------|
-| `Shazam(spec_json)` | Build a shazam from a spec JSON (raises `ValueError` if invalid). |
-| `shazam.command(cmd_json) -> str` | Apply a command JSON, return the response JSON. Commands: `set_spec`, `index`, `label`, `match`, `reset`, `version`. |
-| `Shazam.version() -> str` | The library version. |
+Neighbouring bars look alike, so expect clusters of dates among the best matches and ask for
+a larger `k` than you need. `Shazam(...)` raises `ValueError` for a spec it cannot read; a
+command reports trouble in its dict, `"ok": False`. Labels, a new spec and the rest:
+[commands](https://github.com/wickra-lib/wickra-shazam#use-in-any-language).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+1 000 bars with twenty features are indexed in about 4.4 ms, 100 000 in 723. Dynamic time
+warping makes a match about six times as expensive as the other two metrics
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
 - **Python API page:** <https://shazam.wickra.org/api/python>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/python)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/python/match.py`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/python/match.py)
+- **Cosine, Euclid or time warping:** [SIMILARITY.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/SIMILARITY.md#metrics)
 
 ## Security
 

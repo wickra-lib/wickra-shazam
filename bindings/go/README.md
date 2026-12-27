@@ -11,43 +11,28 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for Go. `go get github.com/wickra-lib/wickra-shazam-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
-[Wickra Shazam](https://github.com/wickra-lib/wickra-shazam) turns an asset's whole history into a rolling index of fixed-dimension microstructure fingerprints and matches the current fingerprint against it. This package is the Go binding: it consumes the C ABI hub through cgo and exposes the `Shazam` handle with the same JSON protocol as every other binding.
+A watcher per market: one index in memory for each, one `match` for every candle that
+closes, and a message when the similarity to a day you marked passes your threshold.
 
 ## Install
 
-Use the published **`wickra-shazam-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
-go get github.com/wickra-lib/wickra-shazam-go
+go get github.com/wickra-lib/wickra-shazam-go     # through cgo; have a C compiler
 ```
 
-`wickra-shazam-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_shazam.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
+Linux and macOS find the engine inside the module. Windows looks beside the program, so put
+`wickra_shazam.dll` there; it is in the module's `lib/windows_amd64`.
 
 ### Building from this repository (contributors)
 
-This `bindings/go` directory is the development source. To build it directly,
-compile the C ABI hub and stage the library into the per-platform directory cgo
-links against:
-
 ```bash
 cargo build -p wickra-shazam-c --release
-mkdir -p bindings/go/lib/linux_amd64                    # match your GOOS_GOARCH
-cp target/release/libwickra_shazam.so    bindings/go/lib/linux_amd64/   # Linux
-cp target/release/libwickra_shazam.dylib bindings/go/lib/darwin_arm64/  # macOS (arm64)
-cp target/release/wickra_shazam.dll      bindings/go/lib/windows_amd64/ # Windows
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
+cp target/release/libwickra_shazam.so bindings/go/lib/linux_amd64/
+cd bindings/go && go test ./...           # with the library on the loader path
 ```
-
-Then, with the library on the loader path, run `go test ./...` from this directory.
 
 ## Quick start
 
@@ -85,27 +70,22 @@ func main() {
 }
 ```
 
+A match before anything was indexed is no Go error; the string says
+`{"ok":false,"error":...}`. `err` is kept for a spec `New` cannot read and for a call that
+broke. The commands are listed on the
+[front page](https://github.com/wickra-lib/wickra-shazam#use-in-any-language).
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+With an index of 100 000 fingerprints a match takes about 6.5 ms, ten times as long as with
+10 000: every fingerprint is looked at
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
 - **Go API page:** <https://shazam.wickra.org/api/go>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/go)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/go/match.go`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/go/match.go)
+- **What a similarity of 0.98 means:** [SIMILARITY.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/SIMILARITY.md)
 
 ## Security
 

@@ -11,78 +11,56 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for C#. `dotnet add package Wickra.Shazam` — prebuilt native library, no system dependencies.**
 
-.NET bindings for [`wickra-shazam`](https://github.com/wickra-lib/wickra-shazam) over
-the C ABI hub, via source-generated P/Invoke. Build a `Shazam` from a spec JSON,
-index a history, label the windows you recognise, and match the current state
-— the same protocol the CLI and every other binding speak, returning the same
-bytes.
+Name the moments you remember, a crash, a squeeze, a quiet summer, and let your .NET
+application say when the market looks like one of them again.
 
 ## Install
 
 ```bash
-dotnet add package Wickra.Shazam
+dotnet add package Wickra.Shazam     # .NET 8 or later
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_shazam`) must be resolvable on the
-loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH`
-on macOS — or beside the assembly, where the bundled resolver finds it.
+The indexing itself is native code, which the package carries for each platform.
 
 ## Quick start
 
 ```csharp
 using Wickra.Shazam;
 
-const string spec = """
-{"features":[{"kind":"indicator","name":"Rsi","params":[14]},
-             {"kind":"price","field":"close"}],
- "window":10,"normalize":"z_score","metric":"cosine"}
-""";
+const string spec = """{"features":[{"kind":"price","field":"close"}],"window":1,"metric":"euclid"}""";
+static string Candle(long time, int close) =>
+    $$"""{"time":{{time}},"open":{{close}},"high":{{close}},"low":{{close}},"close":{{close}},"volume":1}""";
 
 using var shazam = new Shazam(spec);
-shazam.Command("""{"cmd":"index","history":[ … ]}""");
-shazam.Command("""{"cmd":"label","ts":1700226800,"label":"may_2021_crash"}""");
-string report = shazam.Command("""{"cmd":"match","current":[ … ],"k":5}""");
+shazam.Command($$"""{"cmd":"index","history":[{{Candle(1, 100)}},{{Candle(2, 70)}},{{Candle(3, 90)}}]}""");
+shazam.Command("""{"cmd":"label","ts":2,"label":"the_crash"}""");
+
+Console.WriteLine(shazam.Command($$"""{"cmd":"match","current":[{{Candle(4, 71)}}],"k":1}"""));
+// ts 2, similarity 0.5, label the_crash
 ```
+
+For real data take a few indicators, a `window` of several bars and `"normalize":"z_score"`;
+the [cookbook](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/Cookbook.md) has
+specs that work.
 
 A `label` sent before `index` is kept on the handle and applied when the index
 is built; sent after `index` it goes onto the live index. Both yield the same
-`match` report, and re-indexing the same history keeps it. The core pins this
-in Rust and the binding's test suite checks it across the committed golden
-corpus.
-
-Every `Command` call is executed exactly once. The C ABI's length-then-fill
-protocol needs two calls when the first buffer is too small, and the hub caches
-the response of a mutating command (`index`, `label`, `set_spec`, `reset`)
-until it has been delivered, so a retry never indexes twice.
+`match` report, and re-indexing the same history keeps it. A spec that cannot be read
+throws `ArgumentException`; a command that cannot be done returns `"ok":false`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+10 000 bars with five features are indexed in about 9.4 ms, then matched in about 0.56, so
+the index can be built while the window opens
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
 - **C# API page:** <https://shazam.wickra.org/api/csharp>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/csharp)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **History and current bar as objects:** [`Program.cs`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/csharp/Match/Program.cs)
+- **Naming moments:** [LABELS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/LABELS.md)
 
 ## Security
 

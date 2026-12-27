@@ -1,26 +1,20 @@
 # Documentation
 
-The reference documentation for Wickra Shazam lives at
-**[shazam.wickra.org](https://shazam.wickra.org)** — quickstarts, the API
-surface for every binding, and the guides.
+A package for your language, and a first match with it, are explained at
+**[shazam.wickra.org](https://shazam.wickra.org)**. Once you write specs of your own, read
+here:
 
-What stays here, beside the code, is the material that only makes sense next to
-the implementation and has to change in the same commit as it:
-
-- [`ARCHITECTURE.md`](ARCHITECTURE.md)
-- [`Cookbook.md`](Cookbook.md)
-- [`FEATURES.md`](FEATURES.md)
-- [`FINGERPRINTS.md`](FINGERPRINTS.md)
-- [`LABELS.md`](LABELS.md)
-- [`SIMILARITY.md`](SIMILARITY.md)
-
-The per-binding READMEs under `bindings/` describe each package as its registry
-page shows it.
+- [`FINGERPRINTS.md`](FINGERPRINTS.md) — the spec, its `window`, and why the dimension of a
+  fingerprint is fixed
+- [`FEATURES.md`](FEATURES.md) — the three kinds of axis, and how to choose them
+- [`SIMILARITY.md`](SIMILARITY.md) — normalization, three metrics, and the order of ties
+- [`LABELS.md`](LABELS.md) — giving a day a name
+- [`Cookbook.md`](Cookbook.md) — specs for a price shape, a regime, a crash
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — how the index is built and searched
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-shazam-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`shazam.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+`SIMILARITY.md` gives the formulas by which every report is ranked. If one of them
+changes, the reports in [`golden/`](../golden) change too; both belong into the pull
+request that touches the code. The website is kept in
+[wickra-shazam-site](https://github.com/wickra-lib/wickra-shazam-site).

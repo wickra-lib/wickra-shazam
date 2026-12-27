@@ -11,39 +11,28 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Point at live data → "that's the May-2021 crash setup". Match the current microstructure fingerprint of an asset against its entire history — for WASM. `npm install wickra-shazam-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WASM bindings for the `wickra-shazam` data-driven core, compiled to WebAssembly
-with wasm-bindgen. Build a `Shazam` from a spec JSON, drive it with command JSON,
-read back match reports — the same protocol as every other binding, running in
-the browser.
-
-The core is built with `--no-default-features`, so indexing and matching run
-**sequentially** (no rayon thread pool in the browser sandbox) and are
-byte-identical to the native parallel path.
+Mark a stretch of the chart, and the page jumps to the places that look like it. The history
+is indexed in the tab, so a visitor can search their own data without uploading it. One
+thread does the work here; which dates it finds does not depend on that.
 
 ## Install
 
 ```bash
-npm install wickra-shazam-wasm
+npm install wickra-shazam-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web
+wasm-pack build --target web      # into pkg/; there init() has to be awaited once
 ```
-
-This emits `pkg/` with the `.wasm` module and JS glue.
 
 ## Quick start
 
 ```js
-import init, { Shazam, version } from "wickra-shazam-wasm";
-
-await init();
+import { Shazam, version } from "wickra-shazam-wasm";
 
 const spec = JSON.stringify({
   features: [{ kind: "price", field: "close" }],
@@ -72,33 +61,22 @@ console.log(version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Shazam(specJson)` | Build a shazam from a spec JSON (throws on an invalid spec). |
-| `shazam.command(cmdJson)` | Apply a command JSON, return the response JSON. |
-| `shazam.version()` / `version()` | The library version. |
+To search for a marked stretch set `window` to its number of bars and send those bars as
+`current`. The index stays in the module until `shazam.free()` or a `reset`. The
+constructor throws, `command` answers `{ ok: false, error }`; the six of them are on the
+[front page](https://github.com/wickra-lib/wickra-shazam#use-in-any-language).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md).
+For the browser there is no measurement. The parallel, native build indexes 10 000 bars with
+five features in about 9.4 ms; a longer history is better indexed in a Web Worker
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-shazam>
-- **Docs** (guides, spec reference, cookbook): <https://shazam.wickra.org>
 - **WebAssembly API page:** <https://shazam.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-shazam/tree/main/examples/wasm)
-
-Wickra Shazam ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Matches in a table:** [`examples/wasm/match.html`](https://github.com/wickra-lib/wickra-shazam/blob/main/examples/wasm/match.html)
+- **Stacking bars to a shape:** [FINGERPRINTS.md](https://github.com/wickra-lib/wickra-shazam/blob/main/docs/FINGERPRINTS.md#window-and-warmup)
 
 ## Security
 

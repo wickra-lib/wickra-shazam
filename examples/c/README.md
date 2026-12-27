@@ -1,9 +1,9 @@
 # Wickra Shazam — C / C++ examples
 
-The Wickra Shazam C ABI is a single shared/static library plus a generated header
-([`bindings/c/include/wickra_shazam.h`](../../bindings/c/include/wickra_shazam.h)). Any C-capable
-language links against the same artifact; these examples show the plain-C path
-and, through [`wickra_shazam.hpp`](../../bindings/c/include/wickra_shazam.hpp), the C++ one.
+`match.c` finds today in a history of three days, with nothing but
+[`wickra_shazam.h`](../../bindings/c/include/wickra_shazam.h). `match.cpp` also names one of
+the days and uses the class of
+[`wickra_shazam.hpp`](../../bindings/c/include/wickra_shazam.hpp).
 
 ## Build the library
 
@@ -12,16 +12,6 @@ From the workspace root:
 ```sh
 cargo build -p wickra-shazam-c --release
 ```
-
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_shazam.so`     | `-lwickra_shazam` |
-| macOS    | `libwickra_shazam.dylib`  | `-lwickra_shazam` |
-| Windows (MSVC) | `wickra_shazam.dll` | `wickra_shazam.dll.lib` (import lib) |
-
-A static library (`libwickra_shazam.a` / `wickra_shazam.lib`) is emitted alongside.
 
 ## Build and run the examples
 
@@ -48,12 +38,11 @@ gcc examples/c/match.c -I bindings/c/include target/release/wickra_shazam.dll -l
 
 | Example | What it does |
 |---------|--------------|
-| `match.c` | A minimal C example: index a history and match the current state through the |
-| `match.cpp` | A minimal C++ example: index a history, label a window, match the current state -- and show that the label lands the same whether it was sent before or after the index was built -- all through the C++ |
+| `match.c` | Prints two matches; the first has a similarity of 1. |
+| `match.cpp` | Fails if a label set before the index gives another report than one set after it. |
+| `golden_test.c` | A test: the reports of [`golden/`](../../golden), byte for byte. |
 
 ## Usage shape
 
-Every call follows the same handle discipline: construct from a spec JSON, drive
-with command JSON, read the response, free the handle exactly once. `wickra_shazam.h` is
-the whole contract; the C++ header, where one ships, wraps the handle in a
-move-only RAII type. See [`bindings/c/README.md`](../../bindings/c/README.md).
+In a live program the `index` belongs to the start and the `match` to every closed bar. To
+take the new bars into the index as well, index the longer history again from time to time.
