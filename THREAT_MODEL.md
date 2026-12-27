@@ -15,8 +15,7 @@ input** — a `FingerprintSpec` and the history/current data supplied by the cal
   must always produce the same result, in every language and in both the parallel
   and sequential builds.
 - The **host process** embedding a binding. Indexing or matching must not be able
-  to take it down (panic across FFI, unbounded allocation) or read memory it
-  should not.
+  to take it down (a panic, an unbounded allocation) or read memory it should not.
 
 There is intentionally **no secret asset** on the default path — no API keys, no
 credentials, no order flow.
@@ -25,10 +24,10 @@ credentials, no order flow.
 
 - **Caller → core.** Everything arriving through `Shazam::command` (spec, data,
   command) is untrusted and validated (`FingerprintSpec::validate`) before use.
-- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It wraps
-  every call in `catch_unwind`, guards null pointers, and uses a length-out
-  buffer protocol so no panic or invalid pointer crosses into C / Go / C# / Java
-  / R.
+- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. Null pointers
+  are refused, and a response is written only as far as the caller's buffer goes. A
+  panic ends the process instead of unwinding into C / Go / C# / Java / R; the release
+  profile says `panic = "abort"`.
 - **Optional `live` feature.** Only this pulls `wickra-exchange` to read the
   current public market state; it adds a network read but still no credentials or
   orders.
@@ -36,8 +35,9 @@ credentials, no order flow.
 ## Guarantees the code is held to
 
 - `unsafe_code = "forbid"` workspace-wide; only `bindings/c` re-allows it locally.
-- No panic crosses the FFI boundary; errors are returned as JSON, never as an
-  abort.
+- What is wrong with a spec, a history or a command is said in a JSON error. The core
+  must not panic on it, as the host would go down too; indexing, matching and parsing
+  are fuzzed in CI to keep it so.
 - Parsing is bounded and total — a hostile spec or dataset yields an error, not
   an unbounded allocation or a hang. In particular the fingerprint dimension is
   capped (`MAX_DIM`): a spec whose feature list would exceed it is rejected at
